@@ -245,6 +245,8 @@ input,textarea{font:inherit}
   var CARD = {};
   D.cards.forEach(function (c) { CARD[c.id] = c; });
   var KEY = 'gp3';
+  // the merged clip file lives on his Drive (the repo can't take an 11 MB binary); local copy as fallback
+  var PACK_SRC = 'https://drive.usercontent.google.com/download?id=15eWDm0wSyo7phuJiVaxbP0oqZuz0d-ll&export=download';
 
   /* ---------------- state ---------------- */
   function blank() { return { v: 3, items: {}, theme: 'dark', audioTest: 0 }; }
@@ -296,12 +298,27 @@ input,textarea{font:inherit}
       var rate = opts.slow ? 0.68 : 1;
       if (this.pack && this.pack[id]) {
         var seg = this.pack[id];
-        if (!this.packAudio) { this.packAudio = new Audio('audio-pack.mp3'); this.packAudio.preload = 'auto'; }
+        if (!this.packAudio) {
+          this.packAudio = new Audio(PACK_SRC);
+          this.packAudio.preload = 'auto';
+          var el0 = this.packAudio;
+          el0.onerror = function () {
+            if (el0.src.indexOf('audio-pack.mp3') < 0) {
+              var local = new Audio('audio-pack.mp3');
+              local.preload = 'auto';
+              self.packAudio = local;
+            }
+          };
+        }
         var el = this.packAudio;
-        el.playbackRate = rate;
-        el.currentTime = seg[0];
-        el.ontimeupdate = function () { if (el.currentTime >= seg[0] + seg[1] - 0.02) { el.pause(); el.ontimeupdate = null; } };
-        el.play().catch(function () { self.tts(text, opts); });
+        var start = function () {
+          try { el.currentTime = seg[0]; } catch (e) {}
+          el.playbackRate = rate;
+          el.ontimeupdate = function () { if (el.currentTime >= seg[0] + seg[1] - 0.02) { el.pause(); el.ontimeupdate = null; } };
+          el.play().catch(function () { self.tts(text, opts); });
+        };
+        if (el.readyState >= 1) start();
+        else { el.addEventListener('loadedmetadata', start, { once: true }); try { el.load(); } catch (e) {} }
         this.cur = el; return;
       }
       var file = 'audio/' + id + (opts.slow ? '-slow' : '') + '.mp3';
