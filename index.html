@@ -307,6 +307,8 @@ input,textarea{font:inherit}
               var local = new Audio('audio-pack.mp3');
               local.preload = 'auto';
               self.packAudio = local;
+              // retry this same clip from the local copy instead of dropping the tap
+              try { self.say(id, text, opts); } catch (e) {}
             }
           };
         }
