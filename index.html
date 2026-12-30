@@ -281,7 +281,7 @@ input,textarea{font:inherit}
       }
       pick();
       if (window.speechSynthesis) speechSynthesis.onvoiceschanged = pick;
-      fetch('audio-pack.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; })
+      fetch('audio-pack.json?v=3').then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) { if (j && j.clips) { self.pack = j.clips; self.ready = true; } }).catch(function () {});
     },
     deVoice: function () {
