@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audio test</title>
+<style>
+ body{background:#0e0f11;color:#e8e9ee;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0;padding:24px}
+ h1{font-size:20px;margin:0 0 4px}
+ p{color:#9aa0ad;margin:0 0 18px;font-size:14px}
+ audio{width:100%;margin:12px 0}
+ #s{padding:14px;border-radius:12px;background:#17191d;font-size:14px;white-space:pre-wrap}
+ .ok{color:#7ee2a8}.bad{color:#f3a79f}
+ button{background:#7c8cff;color:#0e0f11;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:600;margin:6px 6px 0 0}
+</style>
+</head>
+<body>
+<h1>Audio test</h1>
+<p>Tap play. If you hear German, this works.</p>
+<audio id="a" controls preload="auto" src="https://drive.usercontent.google.com/download?id=15eWDm0wSyo7phuJiVaxbP0oqZuz0d-ll&export=download"></audio>
+<div id="s">waiting…</div>
+<div>
+  <button id="seek">Jump to 12:00</button>
+  <button id="replay">Replay last second</button>
+</div>
+<script>
+var a=document.getElementById('a'), s=document.getElementById('s');
+function log(t, ok){ s.textContent = t; s.className = ok ? 'ok' : 'bad'; }
+a.addEventListener('loadedmetadata', function(){ log('ready. length '+Math.round(a.duration)+' seconds.', true); });
+a.addEventListener('error', function(){ log('failed to load. code '+(a.error&&a.error.code), false); });
+a.addEventListener('playing', function(){ log('playing at '+a.currentTime.toFixed(1)+'s of '+Math.round(a.duration)+'s', true); });
+document.getElementById('seek').onclick=function(){ a.currentTime=720; a.play().catch(function(e){ log('seek play blocked: '+e.name,false); }); };
+document.getElementById('replay').onclick=function(){ a.currentTime=Math.max(0,a.currentTime-1); a.play().catch(function(e){ log('replay blocked: '+e.name,false); }); };
+setTimeout(function(){ if(!a.duration) log('still nothing after 6s (readyState '+a.readyState+')', false); }, 6000);
+</script>
+</body>
+</html>
