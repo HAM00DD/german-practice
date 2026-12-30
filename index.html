@@ -666,13 +666,19 @@ input,textarea{font:inherit}
         if (e.key === ' ') { e.preventDefault(); say(false); }
       };
     }
+    // he may type the spoken contraction ("hab'") where the written form is "habe"
+    function expandTyped(s) {
+      return String(s)
+        .replace(/gibt's/gi, 'gibt es').replace(/l\u00e4uft's/gi, 'l\u00e4uft es')
+        .replace(/([A-Za-z\u00c4\u00d6\u00dc\u00e4\u00f6\u00fc\u00df]+)'/g, '$1e');
+    }
     function onMain() {
       var root = document.getElementById('root');
       if (!dictation) return next();
       if (!checked) {
         var tb = root.querySelector('#typebox');
         var val = tb ? tb.value : '';
-        var ok = G.norm(val) === G.norm(c.de) || (c.deRaw && G.norm(val) === G.norm(c.deRaw));
+        var ok = G.norm(val) === G.norm(c.de) || G.norm(expandTyped(val)) === G.norm(c.de);
         var spent = Date.now() - started;
         sess.total++; sess.ms += spent; sess.words += (val.trim() ? val.trim().split(/\s+/).length : 0);
         if (ok) sess.right++;
