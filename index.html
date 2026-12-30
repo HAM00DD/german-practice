@@ -638,7 +638,7 @@ input,textarea{font:inherit}
       var body = head() +
         '<div class="pbody"><div class="sentwrap">' +
           '<div class="tiny" style="margin-bottom:10px">' + (dictation ? 'اسمع واكتب الجملة' : 'اسمع واقرأ') + '</div>' +
-          '<div class="sentence" id="sent">' + esc(c.de) + '</div>' +
+          '<div class="sentence" id="sent">' + (dictation && !checked ? '<span class="muted" style="font-size:16px">اسمع وحاول تكتبها، الجملة تظهر بعد التحقق</span>' : esc(c.de)) + '</div>' +
           '<div class="sent-ar" id="ar">' + (dictation && !checked ? '<span class="muted">الترجمة تظهر بعد ما تحل</span>' : esc(c.ar)) + '</div>' +
           '<div id="zone">' + (dictation ? '<textarea class="typebox" id="typebox" rows="2" placeholder="Schreib den Satz…" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>' : '') + '</div>' +
           '<div id="fb"></div>' +
@@ -689,6 +689,7 @@ input,textarea{font:inherit}
           '<b>' + (ok ? 'تمام ✓' : 'قريب') + '</b><div style="flex:1 1 100%">' + diff + '</div>' +
           (ok ? '' : '<div class="small muted">الجملة الصح: <span class="ans">' + esc(c.de) + '</span></div>') + '</div>';
         root.querySelector('#ar').innerHTML = esc(c.ar);
+        var se = root.querySelector('#sent'); if (se) se.innerHTML = esc(c.de);
         root.querySelector('#pills').innerHTML = stats();
         root.querySelector('#mainBtn').innerHTML = (idx + 1 < les.items.length ? 'التالي' : 'خلصت') + ' <span class="kbd">Enter</span>';
         if (tb) tb.disabled = true;
