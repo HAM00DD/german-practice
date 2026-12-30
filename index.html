@@ -312,12 +312,14 @@ input,textarea{font:inherit}
         }
         var el = this.packAudio;
         var start = function () {
+          // the index can be ahead of the audio file if only part of the pack is hosted; speak those instead
+          if (el.duration && seg[0] + seg[1] > el.duration + 0.1) { self.tts(text, opts); return; }
           try { el.currentTime = seg[0]; } catch (e) {}
           el.playbackRate = rate;
           el.ontimeupdate = function () { if (el.currentTime >= seg[0] + seg[1] - 0.02) { el.pause(); el.ontimeupdate = null; } };
-          el.play().catch(function () { self.tts(text, opts); });
+          try { el.play().catch(function () { self.tts(text, opts); }); } catch (e) { self.tts(text, opts); }
         };
-        if (el.readyState >= 1) start();
+        if (el.readyState >= 1 || !el.addEventListener) start();
         else { el.addEventListener('loadedmetadata', start, { once: true }); try { el.load(); } catch (e) {} }
         this.cur = el; return;
       }
